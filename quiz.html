@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Tutor - Diagnostic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white min-h-screen flex flex-col items-center p-4">
+
+    <!-- Top nav for logout -->
+    <div class="w-full max-w-3xl flex justify-between items-center mb-8">
+        <div class="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">AI Python Tutor</div>
+        <a href="/logout" class="text-sm text-slate-400 hover:text-white transition">Sign Out</a>
+    </div>
+
+    <div id="quiz-container" class="glass-panel p-8 rounded-2xl shadow-2xl max-w-3xl w-full transition-all duration-500">
+        <h1 class="text-4xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Diagnostic Quiz</h1>
+        <p class="text-slate-300 mb-8">Let's find your baseline Python level.</p>
+
+        <form id="quiz-form" class="space-y-8">
+            {% for q in questions %}
+            <div class="space-y-4">
+                <label class="block font-semibold text-lg">{{ loop.index }}. {{ q.question }}</label>
+                <div class="grid grid-cols-1 gap-2">
+                    {% for opt in q.options %}
+                    <label class="flex items-center space-x-3 bg-slate-800 p-3 rounded-lg cursor-pointer hover:bg-slate-700 transition">
+                        <input type="radio" name="{{ q.id }}" value="{{ opt }}" required class="form-radio text-purple-600 focus:ring-purple-500 w-5 h-5">
+                        <span>{{ opt }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full py-4 rounded-xl font-bold text-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 transform hover:scale-[1.02] transition-all shadow-lg">Submit Answers</button>
+        </form>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-t-purple-500 border-r-transparent border-b-blue-500 border-l-transparent rounded-full animate-spin mb-4 mx-auto"></div>
+            <p class="text-xl font-semibold animate-pulse">Grading test & generating personalized syllabus...</p>
+            <p class="text-slate-400 mt-2">This may take up to 20 seconds.</p>
+        </div>
+    </div>
+
+    <!-- Report Card Modal -->
+    <div id="report-card" class="hidden glass-panel p-8 rounded-2xl shadow-2xl max-w-3xl w-full">
+        <div class="text-center mb-8">
+            <h2 class="text-4xl font-bold mb-2">Report Card</h2>
+            <div class="inline-block px-4 py-1 rounded-full bg-purple-500/20 text-purple-300 font-semibold mb-2">Score: <span id="final-score"></span>/5</div>
+            <p class="text-xl">Assigned Level: <span id="final-level" class="font-bold text-blue-400"></span></p>
+        </div>
+        
+        <div id="results-list" class="space-y-4 mb-8 max-h-60 overflow-y-auto pr-2">
+            <!-- Results injected here -->
+        </div>
+
+        <div class="border-t border-white/10 pt-6 mt-6">
+            <h3 class="text-xl font-bold mb-4 text-center">Select Your Learning Mode</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="setMode('casual')" class="p-4 rounded-xl border border-blue-500/50 bg-blue-900/30 hover:bg-blue-800/50 transition flex flex-col items-center">
+                    <span class="text-2xl mb-2">🎈</span>
+                    <span class="font-bold text-blue-300">Casual Mode</span>
+                    <span class="text-xs text-slate-400 mt-2 text-center">Coding challenges are optional for extra XP. Explore freely!</span>
+                </button>
+                <button onclick="setMode('strict')" class="p-4 rounded-xl border border-rose-500/50 bg-rose-900/30 hover:bg-rose-800/50 transition flex flex-col items-center">
+                    <span class="text-2xl mb-2">🎓</span>
+                    <span class="font-bold text-rose-300">Strict Mode</span>
+                    <span class="text-xs text-slate-400 mt-2 text-center">You must pass coding challenges to unlock the next lesson.</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('quiz-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const answers = Object.fromEntries(formData.entries());
+
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/evaluate_quiz', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({answers})
+                });
+
+                const textResponse = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(textResponse);
+                } catch (e) {
+                    throw new Error(`HTTP ${response.status} - Not JSON: ` + textResponse.substring(0, 800));
+                }
+                
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('report-card').classList.remove('hidden');
+                
+                document.getElementById('final-score').innerText = data.score;
+                document.getElementById('final-level').innerText = data.level;
+
+                const resultsList = document.getElementById('results-list');
+                resultsList.innerHTML = '';
+                
+                for (const [qId, result] of Object.entries(data.results || {})) {
+                    const icon = result.is_correct ? '✅ Correct' : '❌ Incorrect';
+                    const color = result.is_correct ? 'text-emerald-400' : 'text-rose-400';
+                    const div = document.createElement('div');
+                    div.className = `p-4 rounded-lg bg-slate-800/50 border ${result.is_correct ? 'border-emerald-500/30' : 'border-rose-500/30'}`;
+                    div.innerHTML = `
+                        <div class="font-bold ${color} mb-1">${icon}</div>
+                        <div class="text-slate-300 text-sm">${result.reasoning}</div>
+                    `;
+                    resultsList.appendChild(div);
+                }
+
+            } catch (error) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <h2 class="text-rose-500 font-bold text-2xl mb-4">Debugging Error Details:</h2>
+                    <div class="bg-slate-950 p-4 rounded text-white overflow-auto max-h-96 text-xs text-left">
+                        ${(error.message || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                    </div>
+                `;
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('quiz-container').classList.remove('hidden');
+            }
+        });
+
+        async function setMode(mode) {
+            await fetch('/api/set_mode', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({mode})
+            });
+            window.location.href = '/dashboard';
+        }
+    </script>
+</body>
+</html>

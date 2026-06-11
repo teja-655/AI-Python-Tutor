@@ -1,0 +1,129 @@
+{
+    "Beginner": {
+        "modules": [
+            {
+                "title": "Module 1: Introduction to Python",
+                "lessons": [
+                    {
+                        "title": "Hello World & Print", 
+                        "concept": "### The Foundation of Python\n\nIn Python, the `print()` function is the primary way to output text to the console. It is often the very first command a programmer learns.\n\nPython is designed to be highly readable. Unlike C++ or Java, there are no semicolons required at the end of lines, and no complex boilerplate.\n\n**Key Takeaways:**\n- Text must be enclosed in quotes.\n- You can print multiple items by separating them with commas.", 
+                        "code_snippet": "print(\"Hello, World!\")",
+                        "challenge": {
+                            "description": "Write a program that prints exactly `I am learning Python!` to the console.",
+                            "initial_code": "# Write your code below\n",
+                            "test_cases": "assert 'I am learning Python!' in output, 'Output did not contain the required string!'"
+                        }
+                    },
+                    {
+                        "title": "Comments", 
+                        "concept": "### Documenting Your Code\n\nComments are text in your code that the Python interpreter completely ignores. They are used to explain what the code does.", 
+                        "code_snippet": "# This calculates the total\nx = 5 + 5"
+                    }
+                ]
+            },
+            {
+                "title": "Module 2: Variables & Data Types",
+                "lessons": [
+                    {
+                        "title": "Variables", 
+                        "concept": "### Storing Data\n\nVariables are containers for storing data values. In Python, you do not need to declare a variable's type before using it.", 
+                        "code_snippet": "player_name = \"Mario\"\nplayer_score = 100",
+                        "challenge": {
+                            "description": "Create a variable named `hero` and assign it the string value `Batman`. Then print the variable.",
+                            "initial_code": "hero = \"\"\n# print it here\n",
+                            "test_cases": "assert 'Batman' in output, 'You must print Batman!'"
+                        }
+                    },
+                    {
+                        "title": "Data Types", 
+                        "concept": "### Understanding Types\n\nEvery variable in Python has a data type. The most common built-in types are `str`, `int`, `float`, and `bool`.", 
+                        "code_snippet": "x = 5\nprint(type(x))"
+                    }
+                ]
+            }
+        ]
+    },
+    "Intermediate": {
+        "modules": [
+            {
+                "title": "Module 1: Collections",
+                "lessons": [
+                    {
+                        "title": "Lists", 
+                        "concept": "### Ordered, Mutable Arrays\n\nLists are used to store multiple items in a single variable.", 
+                        "code_snippet": "inventory = [\"Sword\", \"Shield\"]\ninventory.append(\"Bow\")",
+                        "challenge": {
+                            "description": "Create a list named `colors` containing 'red', 'green', and 'blue'. Then print the second item in the list.",
+                            "initial_code": "colors = []\n",
+                            "test_cases": "assert 'green' in output, 'You should print the second item (index 1) which is green.'"
+                        }
+                    },
+                    {
+                        "title": "Dictionaries", 
+                        "concept": "### Key-Value Pairs\n\nDictionaries store data in `key: value` pairs.", 
+                        "code_snippet": "student = {\"name\": \"Alice\", \"age\": 22}"
+                    }
+                ]
+            },
+            {
+                "title": "Module 2: Control Flow",
+                "lessons": [
+                    {
+                        "title": "If / Elif / Else", 
+                        "concept": "### Branching Logic\n\nConditional statements allow your program to make decisions based on certain conditions.", 
+                        "code_snippet": "if 5 > 2:\n    print(\"Math works!\")"
+                    },
+                    {
+                        "title": "For Loops", 
+                        "concept": "### Iteration\n\nA `for` loop is used to iterate over a sequence.", 
+                        "code_snippet": "for i in range(3):\n    print(i)",
+                        "challenge": {
+                            "description": "Write a `for` loop that iterates through `range(5)` and prints each number.",
+                            "initial_code": "# Write a loop here\n",
+                            "test_cases": "assert '0' in output and '4' in output, 'Make sure to print numbers 0 through 4.'"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "Advanced": {
+        "modules": [
+            {
+                "title": "Module 1: Object Oriented Programming",
+                "lessons": [
+                    {
+                        "title": "Classes and Objects", 
+                        "concept": "### Blueprints of Python\n\nPython is an object-oriented programming language.", 
+                        "code_snippet": "class Player:\n    def __init__(self, name):\n        self.name = name"
+                    },
+                    {
+                        "title": "Inheritance", 
+                        "concept": "### DRY (Don't Repeat Yourself)\n\nInheritance allows us to define a class that inherits all methods and properties from another class.", 
+                        "code_snippet": "class Wizard(Character):\n    pass"
+                    }
+                ]
+            },
+            {
+                "title": "Module 2: Advanced Pythonic Concepts",
+                "lessons": [
+                    {
+                        "title": "List Comprehensions", 
+                        "concept": "### Elegant Filtering\n\nList comprehensions offer a shorter syntax to map or filter lists.", 
+                        "code_snippet": "evens = [x for x in range(10) if x % 2 == 0]",
+                        "challenge": {
+                            "description": "Use a list comprehension to generate a list of the squares of numbers from 1 to 5. Print the resulting list.",
+                            "initial_code": "squares = []\nprint(squares)\n",
+                            "test_cases": "assert '25' in output and '16' in output, 'Output should be [1, 4, 9, 16, 25]'"
+                        }
+                    },
+                    {
+                        "title": "Generators & Yield", 
+                        "concept": "### Memory Efficiency\n\nA generator uses `yield` to pause execution and return a single value at a time.", 
+                        "code_snippet": "def count():\n    yield 1"
+                    }
+                ]
+            }
+        ]
+    }
+}
